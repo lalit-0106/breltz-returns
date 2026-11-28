@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breltz Returns Workspace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Schibsted+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+--page:#F6F6F7;--surface:#FFFFFF;--sunk:#F0F1F3;
+--ink:#111214;--ink2:#383B41;--mute:#6A6E76;--faint:#9C9FA6;
+--line:#E5E6E9;--line2:#D2D4D8;
+--accent:#2140C4;--accentbg:#EDF0FC;
+--neg:#C0371F;--negbg:#FBECE8;--warn:#9A5A00;--warnbg:#FBF1DE;--pos:#13704A;--posbg:#E3F2EA;
+--sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+--disp:"Schibsted Grotesk","Geist",ui-sans-serif,system-ui,sans-serif;
+--mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+--page:#0D0E10;--surface:#15171A;--sunk:#1B1D21;--ink:#EDEEF0;--ink2:#C8CBD0;--mute:#8F939B;--faint:#676B73;
+--line:#24272C;--line2:#33373D;--accent:#8EA3FF;--accentbg:#1B2340;
+--neg:#FF8F7A;--negbg:#3A1F19;--warn:#F2B75A;--warnbg:#33280F;--pos:#72D2A2;--posbg:#132E20}}
+:root[data-theme="dark"]{color-scheme:dark;
+--page:#0D0E10;--surface:#15171A;--sunk:#1B1D21;--ink:#EDEEF0;--ink2:#C8CBD0;--mute:#8F939B;--faint:#676B73;
+--line:#24272C;--line2:#33373D;--accent:#8EA3FF;--accentbg:#1B2340;
+--neg:#FF8F7A;--negbg:#3A1F19;--warn:#F2B75A;--warnbg:#33280F;--pos:#72D2A2;--posbg:#132E20}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.55 var(--sans);-webkit-font-smoothing:antialiased;font-feature-settings:"ss01"}
+p{margin:0}
+h1,h2,h3{margin:0;text-wrap:balance}
+h1{font:600 30px/1.15 var(--disp);letter-spacing:-.02em;max-width:32ch}
+h2{font:600 17px/1.3 var(--disp);letter-spacing:-.01em}
+h3{font:600 14px/1.35 var(--sans)}
+.num{font-variant-numeric:tabular-nums}
+.mono{font:500 12px/1.4 var(--mono)}
+.mute{color:var(--mute)}.faint{color:var(--faint)}.sm{font-size:13px}.xs{font-size:12px}
+.neg{color:var(--neg)}.pos{color:var(--pos)}.warn{color:var(--warn)}
+.est{text-decoration:underline dotted var(--warn);text-underline-offset:3px;text-decoration-thickness:1.5px;cursor:help}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+.shell{display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100%}
+.rail{border-right:1px solid var(--line);background:var(--surface);padding:20px 14px;display:flex;flex-direction:column;gap:26px;position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:10px;align-items:center;padding:0 6px}
+.brand svg{width:26px;height:26px}
+.brand b{font:700 16px/1 var(--disp);letter-spacing:-.02em;display:block}
+.brand span{font-size:12px;color:var(--mute)}
+.grp{display:flex;flex-direction:column;gap:1px}
+.grp>span{font-size:11.5px;color:var(--faint);padding:0 8px 6px}
+.rail a{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:6px;color:var(--ink2);text-decoration:none;font-size:13.5px}
+.rail a svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;color:var(--faint)}
+.rail a:hover{background:var(--sunk)}
+.rail a[aria-current="page"]{background:var(--sunk);color:var(--ink);font-weight:500}
+.rail a[aria-current="page"] svg{color:var(--ink)}
+.rail .foot{margin-top:auto;display:flex;flex-direction:column;gap:12px;font-size:12px;color:var(--mute);padding:0 8px}
+.src{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--warn)}
+
+main{min-width:0}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--page) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 40px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.crumb{font-size:13px;color:var(--mute)}.crumb b{color:var(--ink);font-weight:500}
+.legend{font-size:12px;color:var(--mute);display:flex;gap:16px;flex-wrap:wrap}
+.view{padding:36px 40px 72px;max-width:1220px;display:flex;flex-direction:column;gap:40px}
+.view[hidden]{display:none}
+.head{display:flex;flex-direction:column;gap:12px}
+.eyebrow{font:500 12px var(--mono);color:var(--mute)}
+.sub{font-size:15.5px;color:var(--ink2);max-width:64ch}
+.sec{display:flex;flex-direction:column;gap:16px}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.sec-h p{font-size:12.5px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
+
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--ink);}
+.metric{padding:14px 18px 4px 0;display:flex;flex-direction:column;gap:2px}
+.metric+.metric{padding-left:18px;border-left:1px solid var(--line)}
+.metric .v{font:600 34px/1.1 var(--disp);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.metric .l{font-size:13px;color:var(--ink2)}
+.metric .c{font-size:12px;color:var(--mute)}
+
+.unit{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center}
+.grid100{display:grid;grid-template-columns:repeat(10,14px);gap:4px}
+.grid100 i{width:14px;height:14px;border-radius:3px;background:var(--line2)}
+.grid100 i.u{background:var(--ink)}.grid100 i.d{background:var(--neg)}
+.key{display:flex;flex-direction:column;gap:10px}
+.key div{display:grid;grid-template-columns:12px auto minmax(0,1fr);gap:10px;align-items:baseline}
+.key i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.key b{font:600 20px var(--disp);font-variant-numeric:tabular-nums}
+
+.plot svg{width:100%;height:auto;overflow:visible}
+.plot .ax{stroke:var(--line2);stroke-width:1}
+.plot .gl{stroke:var(--line);stroke-width:1}
+.plot .tg{stroke:var(--pos);stroke-width:1.5;stroke-dasharray:4 3}
+.plot .rng{stroke:var(--ink);stroke-width:7;stroke-linecap:round}
+.plot .pt{fill:var(--ink)}.plot .pt.n{fill:var(--neg)}.plot .rng.n{stroke:var(--neg)}
+.plot text{fill:var(--mute);font:400 11.5px var(--sans)}
+.plot .lb{fill:var(--ink);font:500 13px var(--sans)}
+.plot .vl{fill:var(--ink);font:500 12px var(--mono)}
+.plot .tl{fill:var(--pos);font:500 11.5px var(--sans)}
+.notes{display:flex;flex-direction:column;margin-top:14px;border-top:1px solid var(--line)}
+.notes div{display:grid;grid-template-columns:80px minmax(0,1fr);gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.notes b{font-weight:500}
+
+.ledger{border-top:1px solid var(--line)}
+.ledger details{border-bottom:1px solid var(--line)}
+.ledger summary{list-style:none;display:grid;grid-template-columns:minmax(0,1.3fr) 92px minmax(0,1.6fr) minmax(0,1.1fr) 18px;gap:20px;padding:14px 4px;cursor:pointer;align-items:start}
+.ledger summary::-webkit-details-marker{display:none}
+.ledger summary:hover{background:var(--surface)}
+.ledger .hdr{display:grid;grid-template-columns:minmax(0,1.3fr) 92px minmax(0,1.6fr) minmax(0,1.1fr) 18px;gap:20px;padding:0 4px 8px;font-size:12px;color:var(--mute)}
+.meter{display:flex;gap:3px;padding-top:6px}
+.meter i{width:14px;height:6px;border-radius:2px;background:var(--line2)}
+.meter i.on{background:var(--ink)}
+.meter.hot i.on{background:var(--neg)}
+.chev{width:14px;height:14px;margin-top:4px;stroke:var(--faint);fill:none;stroke-width:1.6;transition:transform .15s}
+details[open] .chev{transform:rotate(90deg)}
+.quotes{padding:2px 4px 16px;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px}
+.q span{display:block;font:500 11.5px var(--mono);color:var(--mute);margin-bottom:3px}
+
+button{font:500 13px var(--sans);color:var(--ink);background:var(--surface);border:1px solid var(--line2);border-radius:6px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--ink2)}
+input[type=range]{accent-color:var(--ink);width:100%}
+textarea{width:100%;min-height:78px;font:14px/1.5 var(--sans);color:var(--ink);background:var(--surface);border:1px solid var(--line2);border-radius:8px;padding:10px 12px;resize:vertical}
+.tog{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--ink2);cursor:pointer}
+.tog input{accent-color:var(--ink);margin-top:3px}
+label.fl{font-size:12.5px;color:var(--mute);font-weight:500}
+
+.adwrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;align-items:start}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:12px;font-weight:400;color:var(--mute);text-align:left;padding:0 10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:var(--surface)}
+tbody tr[aria-selected="true"] td{background:var(--surface);box-shadow:inset 0 1px 0 var(--line2),inset 0 -1px 0 var(--line2)}
+tbody tr[aria-selected="true"] td:first-child{box-shadow:inset 2px 0 0 var(--ink),inset 0 1px 0 var(--line2),inset 0 -1px 0 var(--line2)}
+.cr{display:flex;gap:12px;align-items:center}
+.thumb{width:34px;height:48px;border-radius:5px;flex:none;display:grid;place-items:center;position:relative;overflow:hidden}
+.thumb svg{width:18px;height:18px;fill:none;stroke:rgba(255,255,255,.9);stroke-width:1.5}
+.cr b{font-weight:500;display:block;line-height:1.3}
+.cr span{font-size:12px;color:var(--mute)}
+.dumb{position:relative;height:18px;width:100%;min-width:140px}
+.dumb .tr{position:absolute;left:0;right:0;top:8px;height:2px;background:var(--line)}
+.dumb .ln{position:absolute;top:8px;height:2px;background:var(--line2)}
+.dumb .a,.dumb .b{position:absolute;top:4px;width:10px;height:10px;border-radius:50%;margin-left:-5px}
+.dumb .a{border:1.5px solid var(--faint);background:var(--surface)}
+.dumb .b{background:var(--ink)}
+.dumb .th{position:absolute;top:0;bottom:0;border-left:1.5px solid var(--neg)}
+.dec{font-size:13px;font-weight:500;white-space:nowrap}
+.toolbar{display:flex;gap:24px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.tally{display:flex;gap:20px;font-size:13px;color:var(--ink2)}
+.tally b{font:600 18px var(--disp);margin-right:4px}
+.slider{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--mute);min-width:260px}
+.slider input{width:140px}
+.insp{position:sticky;top:76px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.insp .big{height:150px;border-radius:8px;display:grid;place-items:center;position:relative}
+.insp .big svg{width:56px;height:56px;fill:none;stroke:rgba(255,255,255,.92);stroke-width:1.2}
+.insp .big span{position:absolute;left:10px;bottom:8px;right:10px;color:#fff;font:600 13px/1.3 var(--sans);text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:13px}
+.kv span{color:var(--mute)}
+.kv b{font-weight:500;font-variant-numeric:tabular-nums;text-align:right}
+.flag{font-size:13px;color:var(--neg);background:var(--negbg);border-radius:6px;padding:8px 10px}
+.flag.ok{color:var(--pos);background:var(--posbg)}
+
+.review{display:grid;grid-template-columns:300px minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+.phone{border:1px solid var(--line2);border-radius:28px;padding:8px;background:var(--surface);width:100%;max-width:300px}
+.scr{border-radius:21px;overflow:hidden;border:1px solid var(--line);background:var(--surface)}
+.post-h{display:flex;align-items:center;gap:8px;padding:10px 12px;font-size:12.5px}
+.post-h i{width:24px;height:24px;border-radius:50%;background:var(--ink);display:grid;place-items:center}
+.post-h i svg{width:13px;height:13px;stroke:var(--surface);fill:none;stroke-width:1.6}
+.post-h b{font-weight:600}.post-h span{color:var(--mute);font-size:11.5px;display:block}
+.media{aspect-ratio:4/5;background:#4E5A50;position:relative;display:grid;place-items:center;transition:filter .2s}
+.media.warm{filter:sepia(.45) saturate(1.5) hue-rotate(-12deg) brightness(1.05)}
+.media svg{width:38%;height:auto;fill:none;stroke:rgba(255,255,255,.9);stroke-width:.9}
+.media .ov{position:absolute;left:12px;right:12px;bottom:14px;color:#fff;font:700 17px/1.25 var(--disp);letter-spacing:-.01em;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.media .ov mark{background:none;color:#fff;text-decoration:underline wavy #FF6B57;text-underline-offset:4px;text-decoration-thickness:2px}
+.cta{display:flex;justify-content:space-between;padding:10px 12px;font-size:12.5px;font-weight:600;border-top:1px solid var(--line)}
+.checks{display:flex;flex-direction:column}
+.chk{display:grid;grid-template-columns:20px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.chk:last-child{border-bottom:0}
+.ic{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;margin-top:1px}
+.ic svg{width:10px;height:10px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round}
+.ic.f{background:var(--neg)}.ic.w{background:var(--warn)}.ic.p{background:var(--pos)}.ic.n{background:var(--line2)}
+.chk b{font-weight:500;display:block}.chk span{font-size:13px;color:var(--mute)}
+.verdict{font:600 15px var(--disp);padding:12px 14px;border-radius:8px}
+.v-f{background:var(--negbg);color:var(--neg)}.v-w{background:var(--warnbg);color:var(--warn)}.v-p{background:var(--posbg);color:var(--pos)}
+.facts{background:var(--sunk);border-radius:8px;padding:12px 14px;font-size:13px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px}
+.facts span{color:var(--mute)}
+.stores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--line)}
+.store{padding:16px 20px 4px 0;display:flex;flex-direction:column;gap:8px}
+.store+.store{padding-left:20px;border-left:1px solid var(--line)}
+.store .st{font-size:12.5px;font-weight:500}
+.fit{display:grid;grid-template-columns:120px minmax(0,1fr);gap:24px;align-items:center}
+.fit svg{width:100%;height:auto}
+.fit .s{stroke:var(--ink2);fill:none;stroke-width:1.5}.fit .lp{fill:var(--accentbg);stroke:var(--accent);stroke-width:1.3}
+.fit text{font:500 10px var(--sans);fill:var(--ink2)}
+.fitrows div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+
+.ra{display:grid;grid-template-columns:320px minmax(0,1fr);gap:40px;align-items:start}
+.chat{height:560px;display:flex;flex-direction:column}
+.chat .scr{display:flex;flex-direction:column;height:100%}
+.chat-h{display:flex;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.chat-h i{width:30px;height:30px;border-radius:50%;background:var(--ink);display:grid;place-items:center}
+.chat-h i svg{width:15px;height:15px;stroke:var(--surface);fill:none;stroke-width:1.5}
+.chat-h b{display:block;font-size:13.5px}.chat-h span{font-size:11.5px;color:var(--mute)}
+.msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--sunk)}
+.m{max-width:85%;padding:8px 11px;border-radius:14px 14px 14px 4px;background:var(--surface);font-size:13.5px;line-height:1.45;box-shadow:0 1px 0 var(--line)}
+.m.me{align-self:flex-end;border-radius:14px 14px 4px 14px;background:var(--ink);color:var(--surface);box-shadow:none}
+.m.sys{align-self:center;background:none;box-shadow:none;font:500 11.5px var(--mono);color:var(--mute)}
+.opts{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 12px;border-top:1px solid var(--line)}
+.opts button{border-radius:16px;font-size:12.5px;padding:6px 11px;color:var(--accent);border-color:color-mix(in srgb,var(--accent) 35%,var(--line2))}
+.inbox{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:92px minmax(0,1.2fr) minmax(0,1.2fr) 104px;gap:16px;padding:12px 4px;border-bottom:1px solid var(--line);align-items:center;font-size:13.5px}
+.row.h{font-size:12px;color:var(--mute);padding-top:0}
+.row.new{animation:hl 2s ease-out}
+@keyframes hl{from{background:var(--accentbg)}to{background:transparent}}
+.out{font-size:12.5px;font-weight:500}
+.cause{font-size:12.5px;color:var(--ink2)}
+.cause i{font-style:normal;color:var(--neg)}
+
+.gantt{display:grid;grid-template-columns:200px repeat(9,minmax(0,1fr));border-top:1px solid var(--line);font-size:13px}
+.gantt>div{padding:9px 0;border-bottom:1px solid var(--line);min-height:40px;display:flex;align-items:center}
+.gantt .wk{font:500 11.5px var(--mono);color:var(--mute);justify-content:center;border-left:1px solid var(--line)}
+.gantt .lbl{padding-right:12px;color:var(--ink2)}
+.gantt .bar2{grid-column-end:span 1;margin:0 3px;height:22px;border-radius:5px;background:var(--ink);color:var(--surface);font-size:11.5px;padding:0 8px;align-self:center;min-height:0;white-space:nowrap;overflow:hidden}
+.gantt .bar2.lt{background:var(--line2);color:var(--ink)}
+.gantt .bar2.ac{background:var(--accent);color:#fff}
+.gate{justify-content:flex-end}
+.gate i{width:10px;height:10px;background:var(--accent);transform:rotate(45deg);margin-right:-5px;position:relative;z-index:1}
+.gates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.gates div{display:flex;flex-direction:column;gap:4px;padding-top:10px;border-top:2px solid var(--accent)}
+.gates span{font:500 11.5px var(--mono);color:var(--accent)}
+.mx{display:grid;grid-template-columns:96px repeat(2,minmax(0,1fr));gap:6px;font-size:13px}
+.mx .h{font-size:12px;color:var(--mute);padding:4px 0;align-self:end}
+.mx .c{border-radius:8px;padding:12px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:2px;min-height:84px}
+.mx .c b{font-weight:600}
+.mx .c.hot{border-color:var(--neg)}
+.mtab td,.mtab th{padding-left:0}
+.mtab td{font-size:13.5px;cursor:default}
+.mtab tr:hover td{background:none}
+.ask{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid var(--line)}
+.ask div{padding:12px 16px 0 0;font-size:13px}
+.ask div+div{padding-left:16px;border-left:1px solid var(--line)}
+.ask b{display:block;font-weight:500}
+
+@media (max-width:1100px){
+ .review{grid-template-columns:300px minmax(0,1fr)}
+ .review>.facts-col{grid-column:1/-1}
+ .adwrap{grid-template-columns:minmax(0,1fr)}
+ .insp{position:static}
+}
+@media (max-width:860px){
+ .shell{grid-template-columns:minmax(0,1fr)}
+ .rail{position:static;height:auto;flex-direction:row;flex-wrap:wrap;gap:10px;padding:12px 16px;border-right:0;border-bottom:1px solid var(--line);min-width:0}
+ .rail nav{flex-direction:row!important;gap:2px!important}
+ .rail .grp{display:contents}
+ .rail .grp>span,.rail .foot{display:none}
+ .rail nav{display:flex;overflow-x:auto;min-width:0;width:100%}
+ .rail a{white-space:nowrap}
+ .bar{position:static;padding:10px 16px}
+ .view{padding:24px 16px 56px;gap:32px}
+ h1{font-size:25px}
+ .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .metric:nth-child(3){padding-left:0;border-left:0}
+ .metric:nth-child(n+3){border-top:1px solid var(--line)}
+ .two,.ra,.review{grid-template-columns:minmax(0,1fr)}
+ .unit{grid-template-columns:minmax(0,1fr)}
+ .ledger .hdr{display:none}
+ .ledger summary{grid-template-columns:minmax(0,1fr) 18px;gap:6px 12px}
+ .ledger summary>*:nth-child(2),.ledger summary>*:nth-child(3),.ledger summary>*:nth-child(4){grid-column:1}
+ .ledger summary>.chev{grid-column:2;grid-row:1}
+ .stores,.ask{grid-template-columns:minmax(0,1fr)}
+ .store+.store,.ask div+div{padding-left:0;border-left:0;border-top:1px solid var(--line)}
+ .row{grid-template-columns:minmax(0,1fr) auto}
+ .row>:nth-child(2),.row>:nth-child(3){grid-column:1/-1}
+ .row.h{display:none}
+ .gantt{grid-template-columns:110px repeat(9,minmax(22px,1fr));font-size:12px}
+ .gantt .bar2{font-size:0;padding:0}
+ .gates{grid-template-columns:minmax(0,1fr)}
+ .fit{grid-template-columns:100px minmax(0,1fr)}
+ .tbl{overflow-x:auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="bag" viewBox="0 0 24 24"><path d="M9 5.5a3 3 0 0 1 6 0"/><rect x="5" y="5.5" width="14" height="15.5" rx="4"/><rect x="8" y="12.5" width="8" height="5" rx="1.5"/></symbol>
+</svg>
+<div class="shell">
+<aside class="rail">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><use href="#bag"/></svg>
+    <div><b>Breltz</b><span>Returns workspace</span></div>
+  </div>
+  <nav aria-label="Views" style="display:flex;flex-direction:column;gap:18px">
+    <div class="grp"><span>Understand</span>
+      <a href="#diagnosis" data-v="diagnosis"><svg viewBox="0 0 16 16"><path d="M2.5 13.5V8.5M6.5 13.5V3M10.5 13.5V6.5M14 13.5H1.5"/></svg>Diagnosis</a>
+    </div>
+    <div class="grp"><span>Act</span>
+      <a href="#ads" data-v="ads"><svg viewBox="0 0 16 16"><circle cx="5" cy="10" r="2"/><circle cx="11" cy="5" r="2"/><path d="M6.6 8.8l2.8-2.6"/></svg>Ad scorecard</a>
+      <a href="#claims" data-v="claims"><svg viewBox="0 0 16 16"><path d="M3 2.5h7l3 3v8H3z"/><path d="M5.5 9l2 2 3.5-4"/></svg>Claim check</a>
+      <a href="#returns" data-v="returns"><svg viewBox="0 0 16 16"><path d="M2.5 3.5h11v7.5H7l-3 2.5V11H2.5z"/></svg>Return assist</a>
+    </div>
+    <div class="grp"><span>Plan</span>
+      <a href="#pilot" data-v="pilot"><svg viewBox="0 0 16 16"><path d="M2 4h6M4 8h8M7 12h7"/></svg>8-week pilot</a>
+    </div>
+  </nav>
+  <div class="foot">
+    <div class="src">
+      <span style="grid-column:1/-1;color:var(--faint)">Data for the pilot</span>
+      <i class="dot"></i><span>Shopify orders</span>
+      <i class="dot"></i><span>Returns sheet with QC</span>
+      <i class="dot"></i><span>Meta Ads, read only</span>
+      <i class="dot"></i><span>Freshdesk export</span>
+      <span style="grid-column:1/-1">Offered by Aditya, not yet connected</span>
+    </div>
+    <span>Prepared by Lalit for Hawky.ai</span>
+  </div>
+</aside>
+
+<main>
+<div class="bar">
+  <div class="crumb">Breltz <span class="faint">/</span> <b id="crumb">Diagnosis</b></div>
+  <div class="legend"><span>Source: discovery call, 17 min</span><span><span class="est" title="Illustrative until orders, returns and ads are joined">Dotted</span> = illustrative</span></div>
+</div>
+
+<section class="view" id="diagnosis">
+  <div class="head">
+    <span class="eyebrow">Diagnosis · Commuter 28L first</span>
+    <h1>Most returned bags were never used. The problem starts before delivery.</h1>
+    <p class="sub">A bag that comes back with tags intact was rejected on sight. That points to what the buyer was promised by the ad or the listing, and to an ad system that keeps paying for those promises.</p>
+  </div>
+
+  <div class="metrics">
+    <div class="metric"><span class="v">21–22%</span><span class="l">Website customer returns</span><span class="c">Goal below 12% in two quarters</span></div>
+    <div class="metric"><span class="v">~9%</span><span class="l">Contribution margin</span><span class="c"><span class="neg">From ~22%</span> two years ago. Goal 18%+</span></div>
+    <div class="metric"><span class="v">₹140–180</span><span class="l">Reverse pickup per return</span><span class="c">Plus QC, repacking, 8–10 days stuck</span></div>
+    <div class="metric"><span class="v">~40%</span><span class="l">Orders with a known source</span><span class="c">Returns cannot be traced to ads today</span></div>
+  </div>
+
+  <div class="two">
+    <div class="sec">
+      <div class="sec-h"><h2>Of every 100 returned Commuter bags</h2><p>From QC grades, approximate</p></div>
+      <div class="unit">
+        <div class="grid100" id="grid100" role="img" aria-label="About 77 of 100 returned bags are unused, about 5 damaged in transit"></div>
+        <div class="key">
+          <div><i style="background:var(--ink)"></i><b>~77</b><span class="sm">Unused, tags intact (grade A, 75–80%)</span></div>
+          <div><i style="background:var(--neg)"></i><b>~5</b><span class="sm">Damaged in transit (4–5%)</span></div>
+          <div><i style="background:var(--line2)"></i><b class="est" title="Remainder, not stated on the call">~18</b><span class="sm">Other grades</span></div>
+          <p class="sm mute" style="margin-top:4px">Stricter vendor QC did not move returns. Bags are not breaking.</p>
+        </div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sec-h"><h2>Same bag, three storefronts</h2><p>Customer returns after delivery</p></div>
+      <div class="plot">
+        <svg viewBox="0 0 560 150" role="img" aria-label="Return rate: Amazon 13 to 14 percent, website 21 to 22 percent, Myntra about 31 percent, goal 12 percent">
+          <line class="gl" x1="80" y1="14" x2="80" y2="128"/><line class="gl" x1="207" y1="14" x2="207" y2="128"/><line class="gl" x1="333" y1="14" x2="333" y2="128"/><line class="gl" x1="460" y1="14" x2="460" y2="128"/>
+          <text x="80" y="146" text-anchor="middle">0%</text><text x="207" y="146" text-anchor="middle">10%</text><text x="333" y="146" text-anchor="middle">20%</text><text x="460" y="146" text-anchor="middle">30%</text>
+          <line class="tg" x1="232" y1="8" x2="232" y2="128"/><text class="tl" x="236" y="12">Goal 12%</text>
+          <text class="lb" x="0" y="40">Amazon</text><line class="rng" x1="245" y1="36" x2="258" y2="36"/><text class="vl" x="270" y="40">13–14%</text>
+          <text class="lb" x="0" y="80">Website</text><line class="rng" x1="347" y1="76" x2="359" y2="76"/><text class="vl" x="371" y="80">21–22%</text>
+          <text class="lb" x="0" y="120">Myntra</text><circle class="pt n" cx="473" cy="116" r="6"/><text class="vl" x="485" y="120">~31%</text>
+        </svg>
+        <div class="notes"><div><b>Amazon</b><span>Size image with a person, 2,400 reviews, customer photos</span></div><div><b>Website</b><span>Size in centimetres inside a Specifications tab</span></div><div><b>Myntra</b><span class="neg">Still shows the old Commuter 30</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><h2>Evidence ledger</h2><p>Open a row to read what was said on the call</p></div>
+    <div class="ledger">
+      <div class="hdr"><span>Hypothesis</span><span>Evidence</span><span>What we heard</span><span>Test in weeks 1–3</span><span></span></div>
+      <div id="ledger"></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="ads" hidden>
+  <div class="head">
+    <span class="eyebrow">Ad scorecard · Commuter 28L</span>
+    <h1>Judge every ad on the sales customers keep</h1>
+    <p class="sub">Meta counts each order as a win. Taking out what came back shows which ads make money and which ones just make returns. Select an ad to try different return rates.</p>
+  </div>
+  <div class="toolbar">
+    <div class="tally" id="tally"></div>
+    <label class="slider" for="line">Scale only above <input type="range" id="line" min="1.5" max="4" step="0.1" value="2.4"><b class="mono est" id="lineV" title="To be set with finance from the margin target"></b></label>
+  </div>
+  <div class="adwrap">
+    <div class="tbl"><table>
+      <thead><tr><th>Creative</th><th>Meta ROAS</th><th>Kept ROAS</th><th style="width:30%">Meta <span class="faint">○</span> to kept <span>●</span></th><th>Call</th></tr></thead>
+      <tbody id="adRows"></tbody>
+    </table>
+    <p class="xs mute" style="margin-top:12px">Kept ROAS = Meta ROAS × (1 − share returned). It still ignores the ₹140–180 pickup and forward shipping, so real value is lower. Red line: scale threshold.</p></div>
+    <aside class="insp" id="insp" aria-live="polite"></aside>
+  </div>
+  <div class="two">
+    <div class="sec"><div class="sec-h"><h2>How a return finds its ad</h2></div>
+      <p class="sm">Ad ID in every Meta link's UTM, creator codes such as RIYA15, and the Shopify order ID that Farhan's returns sheet already carries. Orders with no source are still read by product, colour and channel.</p></div>
+    <div class="sec"><div class="sec-h"><h2>What changes for Sneha</h2></div>
+      <p class="sm">Same rules, better number: scale above 3x and kill below 1.8x, applied to kept ROAS. One table in the Monday meeting: spend, Meta ROAS, kept ROAS, top return reason.</p></div>
+  </div>
+</section>
+
+<section class="view" id="claims" hidden>
+  <div class="head">
+    <span class="eyebrow">Claim check · before anything goes live</span>
+    <h1>Catch the next “16-inch” before it spends a rupee</h1>
+    <p class="sub">The agency ships new creatives weekly and approval happens on WhatsApp, with no product check. Each new ad or listing is now checked against the product's facts. Edit the copy to see it update.</p>
+  </div>
+  <div class="review">
+    <div class="phone"><div class="scr">
+      <div class="post-h"><i><svg viewBox="0 0 24 24"><use href="#bag"/></svg></i><div><b>breltz</b><span>Sponsored</span></div></div>
+      <div class="media" id="media"><svg viewBox="0 0 24 24"><use href="#bag"/></svg><div class="ov" id="ov"></div></div>
+      <div class="cta"><span>Shop now</span><span class="mute">›</span></div>
+    </div></div>
+    <div class="sec">
+      <label class="fl" for="copy">Copy on the creative</label>
+      <textarea id="copy">Fits up to 16-inch laptops. Your whole office day in one bag.</textarea>
+      <label class="tog"><input type="checkbox" id="filter"> Shot with a filter, warm grade or golden-hour light</label>
+      <label class="tog"><input type="checkbox" id="scale" checked> Worn by a person, height not stated</label>
+      <label class="tog"><input type="checkbox" id="lap" checked> Laptop shown going in, size not stated</label>
+      <div class="facts"><span>Product</span><b>Commuter 28L, Feb relaunch</b><span>Volume</span><b>28 L</b><span>Laptop</span><b>Up to 15.6-inch, built-in padded compartment</b><span>Colours</span><b>Shoot in daylight, no filter on colour shots</b></div>
+    </div>
+    <div class="sec facts-col" aria-live="polite">
+      <div id="verdict"></div>
+      <div class="checks" id="checks"></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><h2>Listing audit</h2><p>Same bag, three different stories</p></div>
+    <div class="stores">
+      <div class="store"><h3>Myntra <span class="faint">~31% returns</span></h3><span class="st neg">Fix this week</span><p class="sm">Old Commuter 30 photos with the zip-in sleeve. Title appears to still say 30 L. Raise the catalogue ticket today.</p></div>
+      <div class="store"><h3>Website <span class="faint">21–22%</span></h3><span class="st warn">Add the fit block</span><p class="sm">Size is in centimetres inside a Specifications tab, and the size guide is a PDF few people open.</p></div>
+      <div class="store"><h3>Amazon <span class="faint">13–14%</span></h3><span class="st pos">Reuse what works</span><p class="sm">Size image with a person, 2,400 reviews and customer photos. Bring the same to the website.</p></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><h2>Proposed fit block for the website</h2><p>Sits beside Add to cart</p></div>
+    <div class="fit">
+      <svg viewBox="0 0 120 150" role="img" aria-label="Line drawing of the bag with a 15.6 inch laptop inside">
+        <path class="s" d="M45 16 q15 -12 30 0"/><rect class="s" x="14" y="16" width="92" height="128" rx="20"/>
+        <rect class="lp" x="26" y="34" width="68" height="92" rx="4"/><text x="60" y="78" text-anchor="middle">15.6 inch</text><text x="60" y="91" text-anchor="middle">laptop</text>
+      </svg>
+      <div class="fitrows">
+        <div><span>13 to 14 inch</span><b class="pos">Fits easily</b></div>
+        <div><span>15.6 inch</span><b class="pos">Fits</b></div>
+        <div><span>16 inch</span><b class="neg">Tight, not recommended</b></div>
+        <p class="xs mute" style="padding-top:8px">With two photos of the bag worn by people of stated height, and colour photos in daylight.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="returns" hidden>
+  <div class="head">
+    <span class="eyebrow">Return assist · WhatsApp, before pickup</span>
+    <h1>Get the real reason, and one honest chance to save the sale</h1>
+    <p class="sub">“Didn't like the product” tells Pooja's team nothing. A short guided chat records a clear reason against the order, fixes simple misunderstandings, and never blocks a return.</p>
+  </div>
+  <div class="ra">
+    <div class="phone chat"><div class="scr">
+      <div class="chat-h"><i><svg viewBox="0 0 24 24"><use href="#bag"/></svg></i><div><b>Breltz Care</b><span>Return for order #BZ-20418</span></div></div>
+      <div class="msgs" id="msgs"></div>
+      <div class="opts" id="opts"></div>
+    </div></div>
+    <div class="sec">
+      <div class="sec-h"><h2>Returns queue</h2><p id="qsum"></p></div>
+      <div class="inbox" id="inbox"></div>
+      <p class="xs mute">Earlier rows are sample data. Rules: help is offered once, damaged items skip straight to pickup, and every reason is saved with the order ID.</p>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="pilot" hidden>
+  <div class="head">
+    <span class="eyebrow">8-week pilot · Commuter 28L</span>
+    <h1>Fix the obvious now, prove the cause, then scale</h1>
+    <p class="sub">Every stage ends in a decision. Nothing here asks Breltz to spend less on ads, and the plan changes course if the data points at the vendor instead.</p>
+  </div>
+  <div class="sec">
+    <div class="gantt" id="gantt"></div>
+    <div class="gates">
+      <div><span>GATE 1 · END OF WEEK 1</span><b>Quick fixes live</b><p class="sm mute">16-inch claim corrected, Myntra updated, fit block on the website.</p></div>
+      <div><span>GATE 2 · END OF WEEK 3</span><b>Is the promise the main cause?</b><p class="sm mute">If vendor batches explain most returns, switch to a product fix.</p></div>
+      <div><span>GATE 3 · END OF WEEK 8</span><b>Scale or stop</b><p class="sm mute">Scale if pilot returns fall and conversion holds.</p></div>
+    </div>
+  </div>
+  <div class="two">
+    <div class="sec">
+      <div class="sec-h"><h2>First analysis: product or promise?</h2><p>Commuter returns, split two ways</p></div>
+      <div class="mx">
+        <div></div><div class="h">Bought from accurate content</div><div class="h">Bought from flagged ads</div>
+        <div class="h">Delhi batches</div><div class="c"><b>Baseline</b><span class="sm mute">Normal return rate</span></div><div class="c hot"><b>Promise effect</b><span class="sm mute">Higher here: content is the cause</span></div>
+        <div class="h">Ludhiana batches</div><div class="c"><b>Product effect</b><span class="sm mute">Higher here: the vendor is the cause</span></div><div class="c"><b>Both</b><span class="sm mute">Fix both, content first</span></div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sec-h"><h2>How we will know</h2></div>
+      <table class="mtab"><thead><tr><th>Metric</th><th>Today</th><th>Goal</th></tr></thead><tbody>
+        <tr><td>Website customer returns, by delivery month</td><td class="num">21–22%</td><td class="num">Below 12%</td></tr>
+        <tr><td>Contribution margin</td><td class="num">~9%</td><td class="num">18%+</td></tr>
+        <tr><td>Conversion and revenue growth</td><td>Baseline</td><td>No real drop</td></tr>
+        <tr><td>Returns with a usable reason</td><td>Under half</td><td><span class="est" title="Proposed target">90%</span></td></tr>
+        <tr><td>Commuter spend judged on kept ROAS</td><td>None</td><td><span class="est" title="Proposed target">All</span></td></tr>
+      </tbody></table>
+    </div>
+  </div>
+  <div class="sec">
+    <div class="sec-h"><h2>What we need to start</h2><p>All offered on the call</p></div>
+    <div class="ask">
+      <div><b>Shopify order export</b><span class="mute">Sneha · with UTM and survey</span></div>
+      <div><b>Weekly returns sheet</b><span class="mute">Farhan · has order ID and QC grade</span></div>
+      <div><b>Meta Ads read access</b><span class="mute">Sneha</span></div>
+      <div><b>Freshdesk export</b><span class="mute">Pooja</span></div>
+    </div>
+  </div>
+</section>
+</main>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const BAG='<svg viewBox="0 0 24 24"><use href="#bag"/></svg>';
+
+const views=['diagnosis','ads','claims','returns','pilot'];
+const names={diagnosis:'Diagnosis',ads:'Ad scorecard',claims:'Claim check',returns:'Return assist',pilot:'8-week pilot'};
+function show(v){if(!views.includes(v))v='diagnosis';
+ views.forEach(x=>{$('#'+x).hidden=x!==v});
+ $$('.rail a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ $('#crumb').textContent=names[v];}
+addEventListener('hashchange',()=>{show(location.hash.slice(1));scrollTo(0,0)});
+show(location.hash.slice(1));
+
+$('#grid100').innerHTML=Array.from({length:100},(_,i)=>`<i class="${i<77?'u':i<82?'d':''}"></i>`).join('');
+
+const L=[
+ {h:'Ads and listings oversell the bag',s:5,hot:1,w:'A 16-inch claim on a 15.6-inch bag, a petite creator, warm-filtered colour reels',t:'Return rate by ad, creator code and colour',
+  q:[['10:22','Sneha','“The website says 15.6-inch, I think.”'],['10:31','Farhan','“It goes in, but it\'s tight. The zip strains a bit.”'],['10:50','Pooja','Tickets say: “mine doesn\'t fit like that”'],['11:20','Sneha','“The influencer reels have filters, warm tones, golden hour.”']]},
+ {h:'The ad scorecard rewards it',s:4,hot:1,w:'Ads scaled on ROAS at purchase. Returns never reach Meta',t:'Kept ROAS vs Meta ROAS for the top 20 ads',
+  q:[['04:11','Sneha','“Above 3x on Meta\'s reported ROAS, we scale it.”'],['04:11','Sneha','“We\'ve been scaling those hard since April.”'],['09:12','Sneha','“Meta gets the purchase event when the order is placed. That\'s it.”']]},
+ {h:'Myntra shows the old model',s:4,w:'Old photos with the zip-in sleeve. Title may still say 30 L',t:'Myntra returns before and after the fix',
+  q:[['12:41','Pooja','“The Commuter listing still has the old photos.”'],['12:54','Sneha','“Myntra catalogue changes take time.”']]},
+ {h:'No one knows the reason',s:4,w:'Most pick “Didn\'t like the product”. Returns, tickets and calls are not linked',t:'Share of returns with a usable reason',
+  q:[['05:14','Pooja','“More than half pick \'Didn\'t like the product\'.”'],['05:51','Pooja','“Two, sometimes three.” (systems per return)']]},
+ {h:'Free returns invite bracketing',s:3,w:'Two colours ordered in sales, one sent back',t:'Multi-colour orders, before and after free returns',
+  q:[['11:50','Pooja','“Ordering the same bag in two colours… and then returning one.”'],['12:05','Aditya','“We made returns free because conversion went up.”']]},
+ {h:'New vendor batches',s:2,w:'Ludhiana vendor added early this year, but returns come back unused',t:'Returns and inner size by vendor batch',
+  q:[['06:37','Farhan','“We moved part of the production to a vendor in Ludhiana.”'],['06:56','Farhan','“Around 75-80 percent of the Commuter returns are grade A.”']]},
+ {h:'COD buyers are less serious',s:1,w:'True for refused deliveries. Unknown for returns',t:'Return rate, prepaid vs COD',
+  q:[['06:27','Sneha','“COD customers are definitely less serious.”'],['06:31','Farhan','“For RTO yes. For returns, I don\'t know.”']]}];
+$('#ledger').innerHTML=L.map((r,i)=>`<details${i===0?' open':''}><summary>
+ <h3>${r.h}</h3>
+ <div class="meter${r.hot?' hot':''}" aria-label="Evidence ${r.s} of 5">${[1,2,3,4,5].map(n=>`<i class="${n<=r.s?'on':''}"></i>`).join('')}</div>
+ <span class="sm">${r.w}</span><span class="sm mute">${r.t}</span>
+ <svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></summary>
+ <div class="quotes">${r.q.map(q=>`<div class="q"><span>${q[0]} · ${q[1]}</span>${q[2]}</div>`).join('')}</div></details>`).join('');
+
+const ads=[
+ {n:'What\'s in my bag',by:'Riya · UGC video · RIYA15',c:'#56645A',roas:5.0,real:true,ret:40,flag:'Petite creator, likely with a small laptop. The bag reads roomier than it is.'},
+ {n:'Fits up to 16-inch',by:'Agency · Carousel',c:'#363C47',roas:4.5,real:false,ret:45,flag:'Claims 16-inch. The bag is rated 15.6-inch.'},
+ {n:'Dusty Rose in Goa',by:'Ananya · Reel · ANANYA15',c:'#A9776D',roas:3.4,real:false,ret:35,flag:'Sunset light makes the colour look warmer than it is.'},
+ {n:'Commuter Black',by:'Catalogue · Static',c:'#1F2125',roas:3.0,real:false,ret:15,flag:''}];
+let sel=0;const MAX=5.5,pct=v=>Math.min(100,v/MAX*100);
+const E=(t,tt)=>`<span class="est" title="${tt||'Illustrative until orders, returns and ads are joined'}">${t}</span>`;
+function call(a,k,line){return k<line?['Cut budget','neg']:a.flag?['Fix claim, then scale','warn']:['Scale','pos']}
+function render(){
+ const line=+$('#line').value;$('#lineV').textContent=line.toFixed(1)+'x';const t={Scale:0,'Fix claim, then scale':0,'Cut budget':0};
+ $('#adRows').innerHTML=ads.map((a,i)=>{const k=a.roas*(1-a.ret/100),[d,c]=call(a,k,line);t[d]++;
+  return `<tr data-i="${i}" tabindex="0" aria-selected="${i===sel}">
+  <td><div class="cr"><div class="thumb" style="background:${a.c}">${BAG}</div><div><b>${a.n}</b><span>${a.by}</span></div></div></td>
+  <td class="mono">${a.real?a.roas.toFixed(1)+'x':E(a.roas.toFixed(1)+'x')}</td>
+  <td class="mono"><b>${E(k.toFixed(2)+'x')}</b></td>
+  <td><div class="dumb"><div class="tr"></div><div class="ln" style="left:${pct(k)}%;width:${pct(a.roas)-pct(k)}%"></div><div class="th" style="left:${pct(line)}%"></div><div class="a" style="left:${pct(a.roas)}%"></div><div class="b" style="left:${pct(k)}%"></div></div></td>
+  <td><span class="dec ${c}">${d}</span></td></tr>`}).join('');
+ $('#tally').innerHTML=`<span><b>${t.Scale}</b>scale</span><span><b>${t['Fix claim, then scale']}</b>fix the claim first</span><span><b>${t['Cut budget']}</b>cut budget</span>`;
+ const a=ads[sel],k=a.roas*(1-a.ret/100),[d,c]=call(a,k,line);
+ $('#insp').innerHTML=`<div class="big" style="background:${a.c}">${BAG.replace('<svg','<svg')}<span>${esc(a.n)}</span></div>
+  <div><h3>${a.n}</h3><p class="xs mute">${a.by}</p></div>
+  <div class="flag${a.flag?'':' ok'}">${a.flag||'No claim issues found against the fact sheet.'}</div>
+  <label class="fl" for="ret">Share of orders returned: <b class="mono est" title="Illustrative">${a.ret}%</b></label>
+  <input type="range" id="ret" min="0" max="60" value="${a.ret}">
+  <div class="kv"><span>Meta ROAS</span><b>${a.roas.toFixed(1)}x</b><span>Kept ROAS</span><b>${k.toFixed(2)}x</b><span>Scale line</span><b>${line.toFixed(1)}x</b><span>Call</span><b class="${c}">${d}</b></div>`;
+ $('#ret').addEventListener('input',e=>{ads[sel].ret=+e.target.value;render();$('#ret').focus()});
+ $$('#adRows tr').forEach(tr=>{const go=()=>{sel=+tr.dataset.i;render()};tr.addEventListener('click',go);tr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})});
+}
+$('#line').addEventListener('input',render);render();
+
+const ICON={f:'<path d="M5 2.5v3.5M5 8v.1"/>',w:'<path d="M5 2.5v3.5M5 8v.1"/>',p:'<path d="M2.5 5.2l1.8 1.8 3.3-3.6"/>',n:'<path d="M3 5h4"/>'};
+function claims(){
+ const raw=$('#copy').value,out=[];
+ const inch=[...raw.matchAll(/(\d{2}(?:\.\d)?)\s*-?\s*(?:inch(?:es)?\b|in\b|")/gi)];
+ const lit=[...raw.matchAll(/(\d{2})\s*-?\s*(?:l\b|lit(?:re|er)s?\b)/gi)];
+ const badI=inch.filter(m=>+m[1]>15.6),badL=lit.filter(m=>+m[1]!==28);
+ out.push(!inch.length?['n','Laptop size','Not mentioned in the copy']:badI.length?['f','Laptop size',`Says ${badI[0][1]}-inch. The bag is rated up to 15.6-inch.`]:['p','Laptop size','Matches the 15.6-inch rating']);
+ out.push(!lit.length?['n','Volume','Not mentioned in the copy']:badL.length?['f','Volume',`Says ${badL[0][1]} L. The bag is 28 L.`]:['p','Volume','Matches 28 L']);
+ out.push($('#filter').checked?['w','Colour','Filtered light changes the colour. Add one daylight shot.']:['p','Colour','No filter on the product']);
+ out.push($('#scale').checked?['w','Sense of size','Show the person\'s height on screen.']:['p','Sense of size','Scale is clear']);
+ out.push($('#lap').checked?['w','Laptop shown','Show the laptop size on screen.']:['p','Laptop shown','None shown, or size stated']);
+ const f=out.some(o=>o[0]==='f'),w=out.some(o=>o[0]==='w');
+ $('#verdict').innerHTML=f?'<div class="verdict v-f">Not ready. Fix the red items before it goes live.</div>':w?'<div class="verdict v-w">Ready after small edits.</div>':'<div class="verdict v-p">Ready to go live.</div>';
+ $('#checks').innerHTML=out.map(o=>`<div class="chk"><span class="ic ${o[0]}"><svg viewBox="0 0 10 10">${ICON[o[0]]}</svg></span><div><b>${o[1]}</b><span>${o[2]}</span></div></div>`).join('');
+ let html=esc(raw);[...badI,...badL].forEach(m=>{html=html.split(esc(m[0])).join('<mark>'+esc(m[0])+'</mark>')});
+ $('#ov').innerHTML=html;$('#media').classList.toggle('warm',$('#filter').checked);}
+['#copy','#filter','#scale','#lap'].forEach(s=>$(s).addEventListener('input',claims));claims();
+
+const Q=[
+ {o:'#BZ-20402',sku:'Commuter · Black',r:'Ordered two colours',c:'Policy: free-return bracketing',out:'Returned',hot:0},
+ {o:'#BZ-20391',sku:'Commuter · Black',r:'Laptop does not fit',c:'Promise: 16-inch claim',out:'Returned',hot:1},
+ {o:'#BZ-20377',sku:'Commuter · Dusty Rose',r:'Colour looks different',c:'Promise: reel lighting',out:'Exchanged',hot:1}];
+const START={b:'Sorry it didn\'t work out. What\'s the main reason?',o:[['Laptop doesn\'t fit','laptop'],['Smaller than I expected','small'],['Colour looks different','colour'],['Ordered two, keeping one','two'],['Arrived damaged','dmg']]};
+const F={
+ laptop:{r:'Laptop does not fit',b:'What size is your laptop?',o:[['13 or 14 inch','fits'],['15.6 inch','fits'],['16 inch','big']]},
+ fits:{c:'Usage: compartment',b:'That should fit. Try the padded compartment against the back panel. Does it fit now?',o:[['Yes, I\'ll keep it','kept'],['No, continue return','ret']]},
+ big:{c:'Promise: 16-inch claim',hot:1,b:'This bag is made for up to 15.6 inch, so 16 inch is tight. Sorry if our ad suggested otherwise.',o:[['Continue return','ret']]},
+ small:{r:'Smaller than expected',c:'Promise: scale in video',hot:1,b:'It\'s 28 L in a slimmer shape than the old Commuter 30. Want a 30-second packing video first?',o:[['Show me, I\'ll keep it','kept'],['Continue return','ret']]},
+ colour:{r:'Colour looks different',c:'Promise: reel lighting',hot:1,b:'Could you check it once in daylight? Indoor light can make Sage look grey. Happy to swap the colour too.',o:[['Swap the colour','swap'],['I\'ll keep it','kept'],['Continue return','ret']]},
+ two:{r:'Ordered two colours',c:'Policy: free-return bracketing',b:'No problem. We\'ll collect the one you\'re not keeping.',o:[['Continue return','ret']]},
+ dmg:{r:'Arrived damaged',c:'Product or transit',b:'Sorry about that. Send a photo and we\'ll book a priority pickup.',o:[['Continue return','ret']]},
+ kept:{b:'Great, the return is cancelled. Enjoy the bag.',out:'Kept'},
+ swap:{b:'Done. Your colour swap is booked.',out:'Exchanged'},
+ ret:{b:'Your pickup is booked for tomorrow.',out:'Returned'}};
+let cur,seq=20418;
+function say(t,k){const d=document.createElement('div');d.className='m'+(k?' '+k:'');d.textContent=t;$('#msgs').appendChild(d);$('#msgs').scrollTop=1e6}
+function opts(l){$('#opts').innerHTML='';l.forEach(([t,k])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>step(t,k);$('#opts').appendChild(b)})}
+function begin(){$('#msgs').innerHTML='';cur={r:'',c:'',hot:0};say('Return requested · Commuter 28L, Sage Green','sys');say(START.b);opts(START.o)}
+function step(t,k){say(t,'me');const n=F[k];if(n.r)cur.r=n.r;if(n.c)cur.c=n.c;if(n.hot)cur.hot=1;say(n.b);
+ if(n.out){Q.unshift({o:'#BZ-'+seq++,sku:'Commuter · Sage',r:cur.r,c:cur.c||'To review',out:n.out,hot:cur.hot,fresh:1});inbox();
+  $('#opts').innerHTML='';const b=document.createElement('button');b.textContent='Start another return';b.onclick=begin;$('#opts').appendChild(b)}
+ else opts(n.o)}
+function inbox(){const oc={Kept:'pos',Exchanged:'pos',Returned:'mute'};
+ $('#inbox').innerHTML='<div class="row h"><span>Order</span><span>Reason</span><span>Root cause</span><span>Outcome</span></div>'+Q.map(x=>`<div class="row${x.fresh?' new':''}"><span class="mono">${x.o}</span><span>${x.r}<br><span class="xs mute">${x.sku}</span></span><span class="cause">${x.hot?'<i>●</i> ':''}${x.c}</span><span class="out ${oc[x.out]}">${x.out}</span></div>`).join('');
+ Q.forEach(x=>delete x.fresh);
+ const s=Q.filter(x=>x.out!=='Returned').length,p=Q.filter(x=>x.c.startsWith('Promise')).length;
+ $('#qsum').textContent=`${Q.length} returns · ${s} saved · ${p} traced to a promise`}
+inbox();begin();
+
+const G=[['Quick fixes',1,1,''],['Join data, prove the cause',1,3,'lt'],['Ad scorecard on Mondays',4,5,''],['Claim check on new ads',4,5,''],['Return assist on WhatsApp',4,5,''],['A/B test the fit block',4,5,'lt'],['Exchange vs return, one sale',6,2,'lt'],['Scale to more products, channels',9,1,'ac']];
+let g='<div></div>'+[1,2,3,4,5,6,7,8,'9+'].map(w=>`<div class="wk">W${w}</div>`).join('');
+G.forEach(([n,s,len,c])=>{g+=`<div class="lbl">${n}</div>`;for(let w=1;w<=9;w++){if(w===s){g+=`<div class="bar2 ${c}" style="grid-column:${s+1}/span ${len}" title="${n}"></div>`;w+=len-1}else g+='<div></div>'}});
+g+='<div class="lbl faint">Gates</div>';for(let w=1;w<=9;w++)g+=[1,3,8].includes(w)?'<div class="gate"><i title="Gate"></i></div>':'<div></div>';
+$('#gantt').innerHTML=g;
+</script>
+</body>
+</html>
